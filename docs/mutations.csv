@@ -1,0 +1,15 @@
+mutation,description,unit_tests,first_seed,caught_by,runs_until_caught,detail
+vote_not_durable,A node forgets whom it voted for when it restarts,missed,1,one vote per term,1,node 1 voted for 2 and then for -1 in term 4
+log_not_durable,A node loses the last two entries it acknowledged when it restarts,missed,7,leader completeness,7,node 2 became leader of term 5 without the committed entry 51 (put k1=c1.8)
+vote_ignores_log,A node votes for a candidate whose log is behind its own,caught,2,leader completeness,2,node 1 became leader of term 19 without the committed entry 20 (get k1)
+vote_twice,A node votes for several candidates in the same term,caught,1,one vote per term,1,node 2 voted for 2 and then for 1 in term 5
+candidate_forgets_own_vote,A candidate does not record its vote for itself,caught,3,election safety,3,nodes 0 and 1 were both leader of term 1
+commit_old_term,A leader commits an entry of an older term because a majority holds it (figure 8),caught,2499,leader completeness,2499,node 1 became leader of term 25 without the committed entry 50 (noop)
+minority_commit,A leader commits with one acknowledgement fewer than a majority,caught,2,leader completeness,2,node 4 became leader of term 8 without the committed entry 27 (put k0=c0.8)
+skip_prev_term_check,A follower checks the index before the new entries but not the term,missed,3,log matching,3,nodes 0 and 3 agree on term 4 at index 78 but differ at index 72
+keep_conflicting_entries,A follower keeps its own entry when the leader sends a different one,caught,3,state machine safety,3,node 0 applied LogEntry[term=1; command=get k2] at index 26 but another node applied LogEntry[term=3; command=noop]
+commit_past_verified,"A follower commits up to the end of its own log, not of what the leader sent",missed,3,state machine safety,3,node 3 applied LogEntry[term=3; command=put k2=c4.13] at index 72 but another node applied LogEntry[term=4; command=noop]
+match_overclaim,"A follower reports its whole log as matching, not just what was sent",missed,3,liveness,3,5 operations never got an answer: c2#7 get k0 [2509; no answer]; c4#6 get k0 [3281; no answer]; c1#4 put k0=c1.4 [3881; no answer]; c3#7 put k0=c3.7 [4110; no answer]; c0#9 put k1=c0.9 [5286; no answer]; 
+no_dedup,A retried command is applied again instead of answered from memory,caught,8,linearizability,8,key k1: no order of the 135 operations on this key is consistent with what the clients saw. The search got stuck on c0#20 get k1 [14370; ret 14381 -> c1.21]: no put can come right before it.
+stale_local_read,The leader answers a get from its own state instead of waiting for the log,missed,3,linearizability,3,key k0: no order of the 84 operations on this key is consistent with what the clients saw. The search got stuck on c2#4 get k0 [5891; ret 5906 -> c1.9]: no put can come right before it.
+same_election_timeout,"Every node uses the same election timeout, with no randomness",missed,12,liveness,12,after the faults stopped there were 0 leaders
